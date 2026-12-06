@@ -41,17 +41,15 @@
 
 
   const togglesInFlight = new Set(); // ids de turnos con una acción en curso (evita doble click)
-  // El acceso se escucha desde el documento en fase de captura para que el
-  // PIN abra aunque otro manejador detenga la propagación del clic.
+  // El acceso de dueña ahora redirige al panel independiente admin.html.
+  // El PIN se valida dentro de admin.html contra la API propia.
   const pinModal = document.getElementById('pinModal');
   const pinInput = document.getElementById('pinInput');
   document.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest('#ownerToggle') : null;
     if (!button) return;
     if (ownerMode) { exitOwnerMode('Volviste a la vista de cliente.'); return; }
-    pinInput.value = '';
-    pinModal.classList.add('show');
-    pinInput.focus();
+    window.location.href = 'admin.html';
   }, true);
 
   // ---------- Utilidades de fecha y formato ----------
@@ -144,10 +142,10 @@
       return (parsed && typeof parsed === 'object') ? parsed : {};
     } catch (e) { return {}; }
   }
-  function saveMyTurn(dateStr, id, name, phone) {
+  function saveMyTurn(dateStr, id, name, phone, cancelToken) {
     try {
       const map = loadMyTurnsMap();
-      map[dateStr] = { id, name, phone, notifyRequested: false };
+      map[dateStr] = { id, name, phone, cancelToken: cancelToken || null, notifyRequested: false };
       localStorage.setItem(MY_TURNS_KEY, JSON.stringify(map));
     } catch (e) {}
   }
@@ -174,6 +172,11 @@
     const idx = currentQueue.findIndex(q => q.id === saved.id);
     if (idx === -1) { card.style.display = 'none'; clearMyTurnForDate(dateStrMy); return; }
 
+    const cancelLink = document.getElementById('cancelMyTurn');
+    if (cancelLink) {
+      cancelLink.href = saved.cancelToken ? 'cancelar.html?t=' + encodeURIComponent(saved.cancelToken) : '#';
+      cancelLink.style.display = saved.cancelToken ? 'inline-block' : 'none';
+    }
     const ticket = currentQueue[idx];
     const assignedSlot = getEffectiveHora(ticket);
 
@@ -828,7 +831,7 @@
     selectedHour = null;
     selectedServices = [];
     renderServicesSummary();
-    saveMyTurn(dateKey(selectedDate), turno.id, name, phone);
+    saveMyTurn(dateKey(selectedDate), turno.id, name, phone, turno.cancelToken);
     loadQueue();
   }
 

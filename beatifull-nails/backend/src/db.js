@@ -120,4 +120,35 @@ try {
   // La columna ya existe: no hay nada que hacer.
 }
 
+
+// ---------- Servicios editables, ajustes y enlace de cancelación ----------
+db.exec(`
+  CREATE TABLE IF NOT EXISTS servicios (
+    id          TEXT PRIMARY KEY,
+    nombre      TEXT NOT NULL,
+    precio      INTEGER NOT NULL,
+    descripcion TEXT NOT NULL DEFAULT '',
+    activo      INTEGER NOT NULL DEFAULT 1,
+    orden       INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE IF NOT EXISTS ajustes (
+    clave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+  );
+`);
+
+try {
+  db.exec('ALTER TABLE turnos ADD COLUMN cancel_token TEXT');
+} catch (e) {
+  // La columna ya existe.
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_turnos_cancel_token ON turnos(cancel_token)');
+
+// Siembra el catálogo desde config/servicios.js solo la primera vez.
+if (db.prepare('SELECT COUNT(*) AS n FROM servicios').get().n === 0) {
+  const { SERVICIOS } = require('./config/servicios');
+  const ins = db.prepare('INSERT INTO servicios (id, nombre, precio, descripcion, activo, orden) VALUES (?,?,?,?,1,?)');
+  db.transaction(() => SERVICIOS.forEach((s, i) => ins.run(s.id, s.nombre, s.precio, '', i)))();
+}
+
 module.exports = db;
