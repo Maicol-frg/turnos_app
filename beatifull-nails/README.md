@@ -20,4 +20,4 @@ La estructura y responsabilidades del proyecto están documentadas en
 - **Resumen real**: reservas, cancelaciones, servicio estrella, clientas recurrentes, ingresos e informe por estado del mes (`GET /api/estadisticas`).
 - **Clientas**: lista con filtros y ficha con historial completo (`/api/clientes`). Los turnos ahora se conservan 1 año (antes 7 días) para que haya historial.
 - **Cancelación por la clienta**: al reservar recibe un enlace `cancelar.html?t=...` (también aparece en su tarjeta "Tu turno"); la dueña puede copiarlo desde cada cita. La política (horas mínimas + mensaje) se configura en Ajustes.
-- **Aprobar/rechazar** pagos en efectivo desde el panel.
+- **Aprobar/rechazar** pagos en efectivo desde el panel..
