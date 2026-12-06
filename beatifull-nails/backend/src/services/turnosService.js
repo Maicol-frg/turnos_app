@@ -1,7 +1,7 @@
 const db = require('../db');
 const cola = require('./colaService');
 const notificaciones = require('./notificaciones');
-const { buscarServicio } = require('../config/servicios');
+const negocio = require('./negocioService');
 
 const ESTADOS_ACTIVOS = ['pendiente_pago', 'pendiente_aprobacion', 'confirmado', 'completado'];
 
@@ -36,15 +36,16 @@ function crearTurno({ fecha, hora, clienteNombre, clienteTelefono, servicioIds, 
 
   const total = servicios.items.reduce((suma, s) => suma + s.precio, 0);
   const id = nuevoId();
+  const cancelToken = negocio.nuevoTokenCancelacion();
   const estadoInicial = metodoPago === 'linea' ? 'pendiente_pago' : 'pendiente_aprobacion';
 
   // Se crea el turno y sus servicios en una sola transacción: si algo
   // falla a mitad de camino, no queda un turno "a medias" sin servicios.
   const transaccion = db.transaction(() => {
     db.prepare(`
-      INSERT INTO turnos (id, fecha, hora, cliente_nombre, cliente_telefono, metodo_pago, estado, total, creado_en)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, fecha, horaFinal.hora, clienteNombre, clienteTelefono, metodoPago, estadoInicial, total, new Date().toISOString());
+      INSERT INTO turnos (id, fecha, hora, cliente_nombre, cliente_telefono, metodo_pago, estado, total, creado_en, cancel_token)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, fecha, horaFinal.hora, clienteNombre, clienteTelefono, metodoPago, estadoInicial, total, new Date().toISOString(), cancelToken);
 
     const insertarServicio = db.prepare(
       'INSERT INTO turno_servicios (turno_id, servicio_id, nombre, precio) VALUES (?, ?, ?, ?)'
@@ -53,7 +54,8 @@ function crearTurno({ fecha, hora, clienteNombre, clienteTelefono, servicioIds, 
   });
   transaccion();
 
-  return { ok: true, turno: obtenerTurnoCompleto(id) };
+  // El token de cancelación solo se entrega aquí (a quien reservó) y a la dueña.
+  return { ok: true, turno: { ...obtenerTurnoCompleto(id), cancelToken } };
 }
 
 function resolverServicios(servicioIds) {
@@ -62,7 +64,7 @@ function resolverServicios(servicioIds) {
   }
   const items = [];
   for (const id of servicioIds) {
-    const servicio = buscarServicio(id);
+    const servicio = negocio.buscarServicioActivo(id);
     if (!servicio) return { ok: false, error: 'servicio_invalido', message: `El servicio "${id}" no existe.` };
     items.push(servicio);
   }
@@ -92,7 +94,7 @@ function validarHora(disponibilidad, horaPedida) {
 function obtenerTurnosPorFecha(fecha, incluirPrivado) {
   const filas = db.prepare(`
     SELECT id, fecha, hora, cliente_nombre AS clienteNombre, estado, total, metodo_pago AS metodoPago, creado_en AS creadoEn
-    ${incluirPrivado ? ', cliente_telefono AS clienteTelefono' : ''}
+    ${incluirPrivado ? ', cliente_telefono AS clienteTelefono, cancel_token AS cancelToken' : ''}
     FROM turnos WHERE fecha = ? AND estado IN (${ESTADOS_ACTIVOS.map(() => '?').join(',')}, 'rechazado', 'cancelado')
     ORDER BY (hora IS NULL), hora, creado_en
   `).all(fecha, ...ESTADOS_ACTIVOS);
@@ -190,7 +192,7 @@ function expirarPendientesDePago() {
 // Borra turnos de fechas de más de "dias" de antigüedad (por defecto 7),
 // igual que el cleanupOld de Code.gs. Se puede llamar manualmente (botón
 // "Limpiar ahora" del historial) o automáticamente (ver server.js).
-function limpiarAntiguos(dias = 7) {
+function limpiarAntiguos(dias = 365) {
   const limite = new Date();
   limite.setDate(limite.getDate() - dias);
   const limiteStr = limite.toISOString().slice(0, 10);
