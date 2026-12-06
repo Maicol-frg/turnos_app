@@ -1,0 +1,12 @@
+name = "beatifull-nails-api"
+main = "src/index.js"
+compatibility_date = "2026-12-06"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "beatifull-nails"
+database_id = "10a55800-d372-40bf-80c1-74e0406c6c58"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *", "0 5 * * *"]

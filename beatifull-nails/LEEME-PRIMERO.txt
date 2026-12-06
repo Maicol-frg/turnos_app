@@ -1,0 +1,20 @@
+BEATIFULL NAILS — PRIMERA ENTREGA DEL BACKEND CLOUDFLARE
+
+Este paquete contiene los archivos nuevos/actualizados para la rama migracion-cloudflare.
+
+IMPORTANTE:
+- No contiene .env ni base de datos SQLite ni datos privados de clientas.
+- No subas migrations/data-import.sql a GitHub.
+- wrangler.toml contiene un marcador para database_id: hay que sustituirlo por el ID real de D1.
+- js/config.js contiene un marcador para el subdominio workers.dev: hay que sustituirlo por el dominio real luego del despliegue.
+- No publiques el frontend ni fusiones a main hasta desplegar y probar el Worker.
+
+Archivos:
+NUEVO src/index.js
+NUEVO wrangler.toml
+NUEVO CLOUDFLARE-MIGRATION.md
+NUEVO migrations/0001_initial_schema.sql (copia de la migración que ya se había preparado)
+ACTUALIZADO js/config.js
+ACTUALIZADO .gitignore
+ACTUALIZADO backend.env.example (plantilla sin claves que parezcan credenciales reales).
+Al copiarlo, ubícalo como backend/.env.example.

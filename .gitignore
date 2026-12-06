@@ -1,0 +1,28 @@
+# Archivos temporales de Cloudflare
+.wrangler/
+**/.wrangler/
+
+# Dependencias
+node_modules/
+**/node_modules/
+
+# Secretos y variables de entorno
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Bases de datos y respaldos
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+respaldo-*.sql
+**/migrations/data-import.sql
+**/migrations/turnos-import.sql
+
+# Logs
+*.log

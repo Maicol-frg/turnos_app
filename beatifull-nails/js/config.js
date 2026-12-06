@@ -7,11 +7,10 @@
 
 const ONESIGNAL_APP_ID = 'c6d1e2f6-d349-4628-ab8d-1b73922668f2';
 
-// En local se usa el backend de desarrollo. En producción, la API de Railway.
+// API de Cloudflare Workers. Sustituye el dominio cuando el Worker esté desplegado.
 const API_BASE = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'
   ? 'http://localhost:4000/api'
-  : 'https://turnosapp-production-10c4.up.railway.app/api';
-
+  : 'https://beatifull-nails-api.beatifullnails182.workers.dev/api';
 // Lo único que sigue siendo "de este navegador, sin login": qué turno tomó
 // esta persona en cada fecha, para poder mostrarle su propia tarjeta de
 // seguimiento sin pedirle que inicie sesión.
