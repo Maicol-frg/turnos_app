@@ -46,6 +46,7 @@ const api = {
   quitarCierre: (fecha) => peticion(`/horarios/${fecha}/cierre`, { method: 'DELETE' }),
   guardarConfiguracionDia: (fecha, config) =>
     peticion(`/horarios/${fecha}/configuracion`, { method: 'PUT', body: JSON.stringify(config) }),
+  obtenerConfiguracionDia: (fecha) => peticion(`/horarios/${fecha}/configuracion`),
   quitarHorarioExacto: (fecha) => peticion(`/horarios/${fecha}/horarios-exactos`, { method: 'DELETE' }),
 
   // ---------- Servicios ----------

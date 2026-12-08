@@ -588,12 +588,13 @@
   // ---------- Ajustes ----------
   async function cargarYRenderizarAjustes() {
     try {
-      const [, , pol] = await Promise.all([cargarHorarioSemanal(), cargarDiaHoy(), apiRequest('/ajustes/politica')]);
-      renderAjustes();
+      const fecha = fmtDateKey(new Date());
+      const [, , pol, cfg] = await Promise.all([cargarHorarioSemanal(), cargarDiaHoy(), apiRequest('/ajustes/politica'), apiRequest(`/horarios/${fecha}/configuracion`)]);
+      renderAjustes(cfg);
       $('ajustesHoras').value = pol.horasMinimas; $('ajustesPolitica').value = pol.texto; $('politicaVista').textContent = 'Vista para la clienta: ' + pol.descripcion;
     } catch (e) { showToast('No se pudieron cargar los ajustes.'); }
   }
-  function renderAjustes() {
+  function renderAjustes(cfg) {
     $('scheduleRows').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((dow) => {
       const i = horarioSemanal.find((h) => h.diaSemana == dow) || { abierto: true, horaInicio: '08:00', horaFin: '17:30' };
       return `<div class="schedule-row${i.abierto ? '' : ' is-closed'}" data-dow="${dow}">
@@ -601,6 +602,79 @@
         <div class="schedule-row-times"><input type="time" class="sched-start" value="${esc(i.horaInicio || '08:00')}"><span>a</span><input type="time" class="sched-end" value="${esc(i.horaFin || '17:30')}"></div></div>`;
     }).join('');
     $('ajustesCapacidad').value = diaHoy.capacidad || '';
+
+    // ---------- Horario de este día ----------
+    const fecha = fmtDateKey(new Date());
+    const capacidad = cfg && cfg.capacidad != null ? cfg.capacidad : (diaHoy.capacidad || '');
+    const minutos = cfg && cfg.minutosPorCliente != null ? cfg.minutosPorCliente : 30;
+    const exactos = cfg && cfg.usaHorariosExactos !== undefined ? cfg.usaHorariosExactos : false;
+    let editingSlots = (cfg && Array.isArray(cfg.horas) ? [...cfg.horas] : []);
+
+    const cont = $('configHorarioDia');
+    cont.innerHTML = `
+      <div class="field"><label for="ajustesCapDia">Capacidad para hoy</label><input type="number" id="ajustesCapDia" min="1" max="200" inputmode="numeric" value="${esc(capacidad)}"></div>
+      <div class="field"><label for="ajustesMinDia">Minutos aproximados por clienta</label><input type="number" id="ajustesMinDia" min="1" max="480" inputmode="numeric" value="${esc(minutos)}"></div>
+      <div class="field" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="slotsDiaOn" ${exactos ? 'checked' : ''}><label for="slotsDiaOn" style="margin:0;font-weight:700;font-size:13px;">Activar horarios exactos para hoy</label></div>
+      <div id="slotsDiaSection" style="margin-top:10px;${exactos ? '' : 'opacity:.6;pointer-events:none;'}">
+        <div style="font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#a98696;margin-bottom:6px;">Horarios disponibles</div>
+        <div class="formgrid" style="margin-bottom:8px;">
+          <div class="field"><input type="time" id="slotTimeDia"></div>
+          <div class="field"><button class="button primary wide" type="button" id="addSlotDia">Agregar hora</button></div>
+        </div>
+        <div id="slotsListDia" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
+      </div>
+      <button class="button primary wide" id="saveHorarioDia">Guardar horario de este día</button>
+      <p class="config-note">Los horarios exactos se aplican solo a esta fecha.</p>`;
+
+    const slotsListDia = $('slotsListDia');
+    const slotTimeDia = $('slotTimeDia');
+    const addSlotDia = $('addSlotDia');
+    const slotsDiaOn = $('slotsDiaOn');
+    const slotsDiaSection = $('slotsDiaSection');
+
+    function renderSlotsDia() {
+      if (editingSlots.length === 0) {
+        slotsListDia.innerHTML = '<div style="font-size:12px;color:#a98696;">Todavía no hay horarios cargados para hoy.</div>';
+        return;
+      }
+      slotsListDia.innerHTML = editingSlots.map(t =>
+        `<span class="slot-chip">${fmt12h(t)}<button type="button" data-time="${esc(t)}" aria-label="Quitar" style="margin-left:6px;font-size:18px;line-height:1;">×</button></span>`
+      ).join('');
+      slotsListDia.querySelectorAll('button[data-time]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          editingSlots = editingSlots.filter(t => t !== btn.dataset.time);
+          renderSlotsDia();
+        });
+      });
+    }
+    renderSlotsDia();
+
+    slotsDiaOn.addEventListener('change', () => {
+      slotsDiaSection.style.opacity = slotsDiaOn.checked ? '1' : '.6';
+      slotsDiaSection.style.pointerEvents = slotsDiaOn.checked ? '' : 'none';
+    });
+
+    addSlotDia.addEventListener('click', () => {
+      const val = slotTimeDia.value;
+      if (!val) { showToast('Elegí una hora para agregar.'); return; }
+      if (!editingSlots.includes(val)) { editingSlots.push(val); editingSlots.sort(); slotTimeDia.value = ''; renderSlotsDia(); }
+    });
+    slotTimeDia.addEventListener('keydown', (e) => { if (e.key === 'Enter') addSlotDia.click(); });
+
+    $('saveHorarioDia').addEventListener('click', async () => {
+      const capVal = parseInt($('ajustesCapDia').value, 10);
+      const minVal = parseInt($('ajustesMinDia').value, 10);
+      if (!Number.isFinite(capVal) || capVal < 1) { showToast('Capacidad inválida.'); return; }
+      if (!Number.isFinite(minVal) || minVal < 1) { showToast('Minutos inválidos.'); return; }
+      if (slotsDiaOn.checked && editingSlots.length === 0) { showToast('Activaste horarios exactos pero no cargaste ninguna hora.'); return; }
+      try {
+        await apiRequest(`/horarios/${fecha}/configuracion`, {
+          method: 'PUT',
+          body: JSON.stringify({ capacidad: capVal, minutosPorCliente: minVal, usaHorariosExactos: slotsDiaOn.checked, horas: slotsDiaOn.checked ? editingSlots : [], scope: 'dia' })
+        });
+        showToast('Horario de este día guardado.');
+      } catch (e) { showToast('No se pudo guardar el horario de este día.'); }
+    });
   }
   $('scheduleRows').addEventListener('change', (e) => {
     if (e.target.classList.contains('sched-open')) e.target.closest('.schedule-row').classList.toggle('is-closed', !e.target.checked);
