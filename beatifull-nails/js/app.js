@@ -809,6 +809,7 @@
         hora: selectedHour || null,
         clienteNombre: name,
         clienteTelefono: phone,
+        clienteDescripcion: document.getElementById('descInput').value.trim(),
         servicios: selectedServices.map(s => s.id),
         metodoPago: 'efectivo'
       });

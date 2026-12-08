@@ -420,6 +420,7 @@ button.recent-row:hover, .recent-row.hoverable:hover { background: #FDF9F4; }
 .nav-item.active .nav-icon,.chip.active,.day-pill.active{background:var(--rose)}
 .button.primary{background:var(--rose)} .button.primary:hover{background:var(--rose-dark)}
 .recent-time small{color:var(--gold)}
+.client-note { display:block; margin-top:4px; color:var(--ink-soft); line-height:1.35; white-space:normal; }
 .badge.gold{background:var(--gold-light);color:#8a6a1c}
 
 /* ---- Detalle de clienta y barras ---- */
