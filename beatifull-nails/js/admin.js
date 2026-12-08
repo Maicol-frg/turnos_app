@@ -316,6 +316,7 @@
     const serv = (t.servicios || []).map((x) => x.nombre).join(', ') || 'Sin servicio';
     const tel = t.clienteTelefono || '';
     const id = esc(t.id);
+    const descHtml = t.descripcion ? `<div class="recent-desc">${esc(t.descripcion)}</div>` : '';
     const porAprobar = t.estado === 'pendiente_aprobacion';
     const viva = t.estado === 'confirmado' || t.estado === 'completado';
     const acciones = [
@@ -330,7 +331,7 @@
     ].join('');
     return `<div class="recent-row">
       <div class="recent-time">${hora || '—'}<small>${hora ? 'turno' : 'sin hora'}</small></div>
-      <div class="recent-main"><strong>${esc(t.clienteNombre || 'Clienta')}</strong><small>${esc(serv)} · ${esc(tel || 'Sin teléfono')}</small></div>
+      <div class="recent-main"><strong>${esc(t.clienteNombre || 'Clienta')}</strong><small>${esc(serv)} · ${esc(tel || 'Sin teléfono')}</small>${descHtml}</div>
       <span class="badge ${cls}">${txt}</span><div class="row-actions">${acciones}</div></div>`;
   }
   const refrescar = () => (currentSection === 'agenda' ? cargarYRenderizarAgenda() : cargarYRenderizarHoy());
@@ -510,7 +511,7 @@
         <div class="panel"><div class="panel-head"><div><h2>Historial</h2><p>Todas sus citas, de la más reciente a la más antigua.</p></div></div>
         <div class="recent-list">${c.historial.map((t) => { const [cls, txt] = ESTADO[t.estado] || ['warn', t.estado];
           return `<div class="recent-row"><div class="recent-time hist-date">${esc(prettyDate(t.fecha).split(' de ')[0].split(' ').pop())}<small>${esc(MESES[new Date(t.fecha + 'T00:00:00').getMonth()].slice(0, 3))}</small></div>
-          <div class="recent-main"><strong>${esc(t.servicios.map((x) => x.nombre).join(', ') || 'Sin servicio')}</strong><small>${esc(prettyDate(t.fecha))}${t.hora ? ' · ' + fmt12h(t.hora) : ''}</small></div>
+          <div class="recent-main"><strong>${esc(t.servicios.map((x) => x.nombre).join(', ') || 'Sin servicio')}</strong><small>${esc(prettyDate(t.fecha))}${t.hora ? ' · ' + fmt12h(t.hora) : ''}</small>${t.descripcion ? `<div class="recent-desc">${esc(t.descripcion)}</div>` : ''}</div>
           <div class="recent-meta"><span class="badge ${cls}">${txt}</span><small>${formatCOP(t.total)}</small></div></div>`; }).join('')}</div></div>`;
       $('clientBack').onclick = mostrarListaClientas;
       window.scrollTo(0, 0);
