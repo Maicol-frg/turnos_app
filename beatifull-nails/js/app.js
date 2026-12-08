@@ -1,25 +1,25 @@
-/*
- * BEATIFULL NAILS — Interfaz
+﻿/*
+ * BEATIFULL NAILS â€” Interfaz
  *
- * Mismo comportamiento que la versión anterior (fila por día, horarios
- * exactos u opcionales, modo dueño, calendario, historial), pero ahora
- * todo lo que antes vivía en localStorage (horario semanal, cierres de
- * día, capacidad, horarios exactos) se pide y se guarda en el backend —
- * así cualquier dispositivo ve exactamente lo mismo.
+ * Mismo comportamiento que la versiÃ³n anterior (fila por dÃ­a, horarios
+ * exactos u opcionales, modo dueÃ±o, calendario, historial), pero ahora
+ * todo lo que antes vivÃ­a en localStorage (horario semanal, cierres de
+ * dÃ­a, capacidad, horarios exactos) se pide y se guarda en el backend â€”
+ * asÃ­ cualquier dispositivo ve exactamente lo mismo.
  *
- * Cambios de fondo respecto a la versión anterior, para que quede anotado:
- *  - Simplifiqué el cacheo agresivo por fecha (dateCache + firmas +
- *    bloqueo por fecha) que existía para disimular la lentitud de Google
- *    Sheets. Con SQLite local las respuestas son casi instantáneas, así
- *    que ese nivel de optimización ya no hace falta; se conserva sí el
- *    esqueleto de carga y el refresco automático cada 15s.
+ * Cambios de fondo respecto a la versiÃ³n anterior, para que quede anotado:
+ *  - SimplifiquÃ© el cacheo agresivo por fecha (dateCache + firmas +
+ *    bloqueo por fecha) que existÃ­a para disimular la lentitud de Google
+ *    Sheets. Con SQLite local las respuestas son casi instantÃ¡neas, asÃ­
+ *    que ese nivel de optimizaciÃ³n ya no hace falta; se conserva sÃ­ el
+ *    esqueleto de carga y el refresco automÃ¡tico cada 15s.
  *  - "Horarios exactos" ahora se configura siempre POR FECHA puntual (ya
- *    no existe la opción de guardarlo como "plantilla semanal" que tenía
+ *    no existe la opciÃ³n de guardarlo como "plantilla semanal" que tenÃ­a
  *    el backend de Apps Script). Si hace falta esa plantilla, la sumamos
- *    después.
- *  - La limpieza automática de días viejos (más de 7 días) todavía no
- *    tiene endpoint en el backend nuevo, así que el botón correspondiente
- *    se sacó del historial por ahora.
+ *    despuÃ©s.
+ *  - La limpieza automÃ¡tica de dÃ­as viejos (mÃ¡s de 7 dÃ­as) todavÃ­a no
+ *    tiene endpoint en el backend nuevo, asÃ­ que el botÃ³n correspondiente
+ *    se sacÃ³ del historial por ahora.
  */
 
 (function () {
@@ -31,7 +31,7 @@
   let selectedDate = null;
   let selectedHour = null;
   let currentQueue = [];
-  let diaActual = null; // última respuesta de api.disponibilidadDia() para selectedDate
+  let diaActual = null; // Ãºltima respuesta de api.disponibilidadDia() para selectedDate
 
   let CATALOGO_SERVICIOS = [];
   let selectedServices = [];
@@ -40,8 +40,8 @@
   let horarioSemanalCache = null; // [{diaSemana, abierto, horaInicio, horaFin}, ...]
 
 
-  const togglesInFlight = new Set(); // ids de turnos con una acción en curso (evita doble click)
-  // El acceso de dueña ahora redirige al panel independiente admin.html.
+  const togglesInFlight = new Set(); // ids de turnos con una acciÃ³n en curso (evita doble click)
+  // El acceso de dueÃ±a ahora redirige al panel independiente admin.html.
   // El PIN se valida dentro de admin.html contra la API propia.
   const pinModal = document.getElementById('pinModal');
   const pinInput = document.getElementById('pinInput');
@@ -102,10 +102,10 @@
   function getEffectiveHora(turno) { return turno.hora || null; }
 
   // Estados que ocupan un cupo/hora y se muestran en la fila. "rechazado"
-  // y "cancelado" liberan el horario y no tiene sentido seguir listándolos.
+  // y "cancelado" liberan el horario y no tiene sentido seguir listÃ¡ndolos.
   const ESTADOS_VISIBLES = ['pendiente_pago', 'pendiente_aprobacion', 'confirmado', 'completado'];
 
-  // ---------- Sesión de la dueña ----------
+  // ---------- SesiÃ³n de la dueÃ±a ----------
   function guardarTokenOwner(token) {
     ownerToken = token;
     try { sessionStorage.setItem(OWNER_TOKEN_KEY, token); } catch (e) {}
@@ -118,7 +118,7 @@
   function setOwnerMode(on) {
     ownerMode = on;
     const btn = document.getElementById('ownerToggle');
-    btn.textContent = on ? '🔓 Modo dueño activo' : '🔒 Acceso dueño';
+    btn.textContent = on ? 'ðŸ”“ Modo dueÃ±o activo' : 'ðŸ”’ Acceso dueÃ±o';
     btn.classList.toggle('on', on);
     document.getElementById('historyBtn').style.display = on ? 'inline-flex' : 'none';
     document.getElementById('scheduleBtn').style.display = on ? 'inline-flex' : 'none';
@@ -182,7 +182,7 @@
 
     numEl.textContent = assignedSlot ? fmt12h(assignedSlot) : '#' + (idx + 1);
     if (ticket.estado === 'completado') {
-      statusEl.textContent = '✅ Ya fuiste atendido. ¡Gracias por tu visita!';
+      statusEl.textContent = 'âœ… Ya fuiste atendido. Â¡Gracias por tu visita!';
       card.style.display = 'block';
       notifyBtn.style.display = 'none';
       return;
@@ -192,12 +192,12 @@
       const countdown = clockCountdownLabel(dateStrMy, assignedSlot);
       statusEl.textContent = countdown
         ? `Tu turno es a las ${fmt12h(assignedSlot)} (${countdown})`
-        : (activeBefore === 0 ? '🎉 ¡Es tu turno! Acércate al salón.' : `Tu turno es a las ${fmt12h(assignedSlot)}.`);
+        : (activeBefore === 0 ? 'ðŸŽ‰ Â¡Es tu turno! AcÃ©rcate al salÃ³n.' : `Tu turno es a las ${fmt12h(assignedSlot)}.`);
     } else {
       const waitLabel = diaActual && diaActual.modo === 'capacidad' ? diaActual.esperaEstimada : null;
       const waitSuffix = waitLabel ? ` (${waitLabel})` : '';
-      if (activeBefore === 0) statusEl.textContent = '🎉 ¡Es tu turno! Acércate al salón.';
-      else if (activeBefore <= 2) statusEl.textContent = `🔥 ¡Ya casi! Falta${activeBefore === 1 ? '' : 'n'} ${activeBefore} turno${activeBefore === 1 ? '' : 's'} para el tuyo${waitSuffix}.`;
+      if (activeBefore === 0) statusEl.textContent = 'ðŸŽ‰ Â¡Es tu turno! AcÃ©rcate al salÃ³n.';
+      else if (activeBefore <= 2) statusEl.textContent = `ðŸ”¥ Â¡Ya casi! Falta${activeBefore === 1 ? '' : 'n'} ${activeBefore} turno${activeBefore === 1 ? '' : 's'} para el tuyo${waitSuffix}.`;
       else statusEl.textContent = `Faltan ${activeBefore} turnos para el tuyo${waitSuffix}.`;
     }
     card.style.display = 'block';
@@ -205,7 +205,7 @@
     notifyBtn.style.display = (pushDisponible && !saved.notifyRequested) ? 'inline-flex' : 'none';
   }
 
-  // ---------- Pestañas de día ----------
+  // ---------- PestaÃ±as de dÃ­a ----------
   async function buildDayTabs() {
     const wrap = document.getElementById('dayTabs');
     let dias;
@@ -233,7 +233,7 @@
     });
   }
 
-  // ---------- Selección de fecha ----------
+  // ---------- SelecciÃ³n de fecha ----------
   async function selectDate(date) {
     selectedDate = date;
     selectedHour = null;
@@ -246,7 +246,7 @@
       diaActual = await api.disponibilidadDia(fecha);
     } catch (e) {
       diaActual = { abierto: false };
-      showToast('No se pudo consultar ese día.');
+      showToast('No se pudo consultar ese dÃ­a.');
     }
 
     const cerrado = !diaActual.abierto;
@@ -259,7 +259,7 @@
   function updateCloseDayBtn() {
     const btn = document.getElementById('closeDayBtn');
     if (!btn || !selectedDate || !diaActual) return;
-    btn.textContent = diaActual.abierto ? '🚫 Cerrar este día' : '✅ Abrir este día';
+    btn.textContent = diaActual.abierto ? 'ðŸš« Cerrar este dÃ­a' : 'âœ… Abrir este dÃ­a';
   }
 
   document.getElementById('closeDayBtn').addEventListener('click', async () => {
@@ -268,12 +268,12 @@
     try {
       if (diaActual.abierto) {
         await api.cerrarFecha(fecha, true);
-        showToast('Día cerrado. Los clientes no van a poder tomar turno.');
+        showToast('DÃ­a cerrado. Los clientes no van a poder tomar turno.');
       } else {
         const weeklyOpen = horarioSemanalCache && horarioSemanalCache[selectedDate.getDay()].abierto;
         if (weeklyOpen) await api.quitarCierre(fecha);
         else await api.cerrarFecha(fecha, false);
-        showToast('Día abierto de nuevo.');
+        showToast('DÃ­a abierto de nuevo.');
       }
       await buildDayTabs();
       await selectDate(selectedDate);
@@ -294,8 +294,8 @@
     const hoy = new Date();
     const info = horarioSemanalCache[hoy.getDay()];
     el.textContent = info.abierto
-      ? `Hoy ${DIAS_CORTOS[hoy.getDay()]} · ${fmt12h(info.horaInicio)}–${fmt12h(info.horaFin)}`
-      : 'Hoy cerrado · mirá el calendario para ver los próximos días';
+      ? `Hoy ${DIAS_CORTOS[hoy.getDay()]} Â· ${fmt12h(info.horaInicio)}â€“${fmt12h(info.horaFin)}`
+      : 'Hoy cerrado Â· mirÃ¡ el calendario para ver los prÃ³ximos dÃ­as';
   }
 
   function openScheduleModal() {
@@ -337,7 +337,7 @@
       if (abierto && horaInicio >= horaFin) valido = false;
       dias.push({ diaSemana, abierto, horaInicio, horaFin });
     });
-    if (!valido) { showToast('Revisá los horarios: la hora de cierre debe ser después de la de apertura.'); return; }
+    if (!valido) { showToast('RevisÃ¡ los horarios: la hora de cierre debe ser despuÃ©s de la de apertura.'); return; }
     try {
       await api.guardarHorarioSemanal(dias);
       await cargarHorarioSemanal();
@@ -421,7 +421,7 @@
     chipsEl.innerHTML = diaActual.horas.map(h => {
       const isSel = h.hora === selectedHour;
       const cls = isSel ? 'hour-chip selected' : (h.libre ? 'hour-chip' : 'hour-chip occupied');
-      return `<button type="button" class="${cls}" data-time="${h.hora}" ${h.libre ? '' : 'disabled'}>${isSel ? '✓ ' : (h.libre ? '🟢 ' : '🔴 ')}${fmt12h(h.hora)}</button>`;
+      return `<button type="button" class="${cls}" data-time="${h.hora}" ${h.libre ? '' : 'disabled'}>${isSel ? 'âœ“ ' : (h.libre ? 'ðŸŸ¢ ' : 'ðŸ”´ ')}${fmt12h(h.hora)}</button>`;
     }).join('');
   }
 
@@ -432,7 +432,7 @@
     renderHourPicker();
   });
 
-  // ---------- Cargar y pintar la fila del día ----------
+  // ---------- Cargar y pintar la fila del dÃ­a ----------
   function showQueueSkeleton() {
     let rows = '';
     for (let i = 0; i < 3; i++) {
@@ -441,10 +441,10 @@
     document.getElementById('queueItems').innerHTML = rows;
   }
 
-  // Recuerda para qué fecha ya se pintó la fila con datos reales. Así el
-  // esqueleto de carga solo aparece la primera vez que se abre un día
-  // (o al cambiar de fecha), y no en cada refresco automático de 15s ni
-  // después de una acción de la dueña (aprobar, marcar listo, etc.) — eso
+  // Recuerda para quÃ© fecha ya se pintÃ³ la fila con datos reales. AsÃ­ el
+  // esqueleto de carga solo aparece la primera vez que se abre un dÃ­a
+  // (o al cambiar de fecha), y no en cada refresco automÃ¡tico de 15s ni
+  // despuÃ©s de una acciÃ³n de la dueÃ±a (aprobar, marcar listo, etc.) â€” eso
   // era lo que causaba el parpadeo constante de la fila.
   let fechaConDatosPintados = null;
 
@@ -454,7 +454,7 @@
     if (fechaConDatosPintados !== fecha) showQueueSkeleton();
     try {
       const [disponibilidad, turnos] = await Promise.all([api.disponibilidadDia(fecha), api.turnosDelDia(fecha)]);
-      if (dateKey(selectedDate) !== fecha) return; // el usuario ya cambió de fecha mientras esperábamos
+      if (dateKey(selectedDate) !== fecha) return; // el usuario ya cambiÃ³ de fecha mientras esperÃ¡bamos
       diaActual = disponibilidad;
       currentQueue = turnos.filter(t => ESTADOS_VISIBLES.includes(t.estado));
       fechaConDatosPintados = fecha;
@@ -481,14 +481,14 @@
     } else if (diaActual.modo === 'horarios_exactos') {
       const ocupadas = new Set(currentQueue.map(getEffectiveHora).filter(Boolean));
       const libre = diaActual.horas.find(h => !ocupadas.has(h.hora));
-      nextNumEl.textContent = libre ? 'Próximo horario libre: ' + fmt12h(libre.hora) : 'Fila completa';
+      nextNumEl.textContent = libre ? 'PrÃ³ximo horario libre: ' + fmt12h(libre.hora) : 'Fila completa';
     } else {
       nextNumEl.textContent = 'Turno #' + (currentQueue.length + 1) + ' libre';
     }
 
     document.getElementById('fullMsg').textContent = diaActual.modo === 'horarios_exactos'
-      ? `Ya se completaron los ${cap} horarios de este día. Probá con otra fecha.`
-      : `Ya se completaron los ${cap} turnos de este día. Probá con otra fecha.`;
+      ? `Ya se completaron los ${cap} horarios de este dÃ­a. ProbÃ¡ con otra fecha.`
+      : `Ya se completaron los ${cap} turnos de este dÃ­a. ProbÃ¡ con otra fecha.`;
     document.getElementById('fullMsg').style.display = full ? 'block' : 'none';
     document.getElementById('formCard').style.display = full ? 'none' : 'block';
 
@@ -500,7 +500,7 @@
     if (currentQueue.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-note';
-      empty.textContent = 'Todavía no hay nadie en la fila.';
+      empty.textContent = 'TodavÃ­a no hay nadie en la fila.';
       listEl.appendChild(empty);
       return;
     }
@@ -520,29 +520,29 @@
         if (assigned) {
           waitHtml = q.estado === 'completado'
             ? `<small class="wait-estimate">Atendido a las ${fmt12h(assigned)}</small>`
-            : `<small class="wait-estimate">🕐 ${fmt12h(assigned)}${clockCountdownLabel(dateKey(selectedDate), assigned) ? ' · ' + clockCountdownLabel(dateKey(selectedDate), assigned) : ''}</small>`;
+            : `<small class="wait-estimate">ðŸ• ${fmt12h(assigned)}${clockCountdownLabel(dateKey(selectedDate), assigned) ? ' Â· ' + clockCountdownLabel(dateKey(selectedDate), assigned) : ''}</small>`;
         }
       }
 
       const badgeHtml = ownerMode
         ? '<div class="badge ' + (q.estado === 'completado' ? '' : 'pending') + '" data-idx="' + idx + '">' + (q.estado === 'completado' ? 'Atendido' : 'Marcar listo') + '</div>'
-        : '<div class="badge ' + (q.estado === 'completado' ? '' : 'pending') + '" style="cursor:default;">' + (q.estado === 'completado' ? '✓ Atendido' : '⏳ Esperando') + '</div>';
-      const callBtn = (ownerMode && phoneStr) ? `<a class="call-btn" href="tel:${escapeHtml(phoneStr.replace(/[^0-9+]/g, ''))}" title="Llamar a ${escapeHtml(nameStr)}">📞</a>` : '';
+        : '<div class="badge ' + (q.estado === 'completado' ? '' : 'pending') + '" style="cursor:default;">' + (q.estado === 'completado' ? 'âœ“ Atendido' : 'â³ Esperando') + '</div>';
+      const callBtn = (ownerMode && phoneStr) ? `<a class="call-btn" href="tel:${escapeHtml(phoneStr.replace(/[^0-9+]/g, ''))}" title="Llamar a ${escapeHtml(nameStr)}">ðŸ“ž</a>` : '';
       let waBtn = '';
       if (ownerMode && phoneStr) {
         let waNumber = phoneStr.replace(/[^0-9]/g, '');
         if (waNumber.length === 10) waNumber = '57' + waNumber;
-        const waMsg = encodeURIComponent(`Hola ${nameStr}, te escribimos de Beatifull Nails: ya casi es tu turno 💅`);
-        waBtn = `<a class="wa-btn" href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" title="WhatsApp a ${escapeHtml(nameStr)}">💬</a>`;
+        const waMsg = encodeURIComponent(`Hola ${nameStr}, te escribimos de Beatifull Nails: ya casi es tu turno ðŸ’…`);
+        waBtn = `<a class="wa-btn" href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank" title="WhatsApp a ${escapeHtml(nameStr)}">ðŸ’¬</a>`;
       }
       const changeHourBtn = (ownerMode && diaActual.modo === 'horarios_exactos' && q.estado !== 'completado')
-        ? `<button type="button" class="hour-btn changehour-btn" data-idx="${idx}" title="Cambiar hora de ${escapeHtml(nameStr)}">🕐</button>` : '';
+        ? `<button type="button" class="hour-btn changehour-btn" data-idx="${idx}" title="Cambiar hora de ${escapeHtml(nameStr)}">ðŸ•</button>` : '';
       const deleteCitaBtn = (ownerMode && q.estado !== 'completado')
-        ? `<button type="button" class="hour-btn deletecita-btn" data-idx="${idx}" title="Eliminar cita de ${escapeHtml(nameStr)}">🗑</button>` : '';
+        ? `<button type="button" class="hour-btn deletecita-btn" data-idx="${idx}" title="Eliminar cita de ${escapeHtml(nameStr)}">ðŸ—‘</button>` : '';
       const nameMain = ownerMode ? escapeHtml(nameStr) : (q.estado === 'completado' ? 'Atendido' : 'Esperando turno');
       const iconsHtml = (callBtn || waBtn || changeHourBtn || deleteCitaBtn) ? `<div class="ticons">${callBtn}${waBtn}${changeHourBtn}${deleteCitaBtn}</div>` : '';
       const subHtml = (ownerMode && phoneStr) || waitHtml
-        ? `<div class="tsub">${ownerMode && phoneStr ? `<span class="tphone">📱 ${escapeHtml(phoneStr)}</span>` : ''}${waitHtml}</div>` : '';
+        ? `<div class="tsub">${ownerMode && phoneStr ? `<span class="tphone">ðŸ“± ${escapeHtml(phoneStr)}</span>` : ''}${waitHtml}</div>` : '';
 
       const serviciosArr = Array.isArray(q.servicios) ? q.servicios : [];
       const serviciosBoxHtml = serviciosArr.length
@@ -552,7 +552,7 @@
       const hasDesc = ownerMode && serviciosArr.length > 0;
       const descIsOpen = hasDesc && expandedDescIds.has(q.id);
       const descHtml = hasDesc
-        ? `<button type="button" class="desc-toggle${descIsOpen ? ' is-open' : ''}" data-idx="${idx}"><span class="desc-toggle-label">${descIsOpen ? 'Ocultar' : 'Ver más'}</span><span class="desc-toggle-chevron">›</span></button>
+        ? `<button type="button" class="desc-toggle${descIsOpen ? ' is-open' : ''}" data-idx="${idx}"><span class="desc-toggle-label">${descIsOpen ? 'Ocultar' : 'Ver mÃ¡s'}</span><span class="desc-toggle-chevron">â€º</span></button>
            <div class="desc-box${descIsOpen ? ' open' : ''}" data-idx="${idx}"><div class="desc-box-inner">${serviciosBoxHtml}</div></div>` : '';
 
       t.innerHTML = `
@@ -579,7 +579,7 @@
       if (item) { if (expandedDescIds.has(item.id)) expandedDescIds.delete(item.id); else expandedDescIds.add(item.id); }
       if (box) box.classList.toggle('open');
       descToggleEl.classList.toggle('is-open');
-      descToggleEl.querySelector('.desc-toggle-label').textContent = descToggleEl.classList.contains('is-open') ? 'Ocultar' : 'Ver más';
+      descToggleEl.querySelector('.desc-toggle-label').textContent = descToggleEl.classList.contains('is-open') ? 'Ocultar' : 'Ver mÃ¡s';
       return;
     }
 
@@ -592,7 +592,7 @@
       const item = currentQueue[idx];
       if (!item || togglesInFlight.has(item.id)) return;
       const quien = item.clienteNombre ? ` de ${item.clienteNombre}` : '';
-      if (!confirm(`¿Seguro que deseas cancelar/eliminar esta cita${quien}? Esta acción no se puede deshacer.`)) return;
+      if (!confirm(`Â¿Seguro que deseas cancelar/eliminar esta cita${quien}? Esta acciÃ³n no se puede deshacer.`)) return;
       togglesInFlight.add(item.id);
       deleteBtn.disabled = true;
       try { await api.eliminarTurno(item.id); showToast('Cita eliminada.'); await loadQueue(); }
@@ -613,7 +613,7 @@
     }
   });
 
-  // ---------- Cambiar hora (modal, solo dueña) ----------
+  // ---------- Cambiar hora (modal, solo dueÃ±a) ----------
   const changeHourModal = document.getElementById('changeHourModal');
   const changeHourChipsEl = document.getElementById('changeHourChips');
   let changeHourTargetId = null;
@@ -623,16 +623,16 @@
     if (!item) return;
     changeHourTargetId = item.id;
     document.getElementById('changeHourClientLabel').textContent = item.hora
-      ? `${item.clienteNombre} — hora actual: ${fmt12h(item.hora)}`
-      : `${item.clienteNombre} — todavía sin hora asignada`;
+      ? `${item.clienteNombre} â€” hora actual: ${fmt12h(item.hora)}`
+      : `${item.clienteNombre} â€” todavÃ­a sin hora asignada`;
     if (diaActual.modo !== 'horarios_exactos') {
-      changeHourChipsEl.innerHTML = '<span style="font-size:11px;color:var(--off-dim);">Este día no tiene horarios exactos configurados.</span>';
+      changeHourChipsEl.innerHTML = '<span style="font-size:11px;color:var(--off-dim);">Este dÃ­a no tiene horarios exactos configurados.</span>';
     } else {
       changeHourChipsEl.innerHTML = diaActual.horas.map(h => {
         const isCurrent = h.hora === item.hora;
         const isOcc = !h.libre && !isCurrent;
         const cls = isCurrent ? 'hour-chip selected' : (isOcc ? 'hour-chip occupied' : 'hour-chip');
-        return `<button type="button" class="${cls}" data-time="${h.hora}" ${(isOcc || isCurrent) ? 'disabled' : ''}>${isCurrent ? '● ' : (isOcc ? '🔴 ' : '🟢 ')}${fmt12h(h.hora)}</button>`;
+        return `<button type="button" class="${cls}" data-time="${h.hora}" ${(isOcc || isCurrent) ? 'disabled' : ''}>${isCurrent ? 'â— ' : (isOcc ? 'ðŸ”´ ' : 'ðŸŸ¢ ')}${fmt12h(h.hora)}</button>`;
       }).join('');
     }
     changeHourModal.classList.add('show');
@@ -645,13 +645,13 @@
     try {
       await api.cambiarHoraTurno(changeHourTargetId, btn.dataset.time);
       changeHourModal.classList.remove('show');
-      showToast('✓ Hora actualizada.');
+      showToast('âœ“ Hora actualizada.');
       await loadQueue();
     } catch (err) { showToast(err.message); btn.disabled = false; }
   });
   document.getElementById('changeHourCancel').addEventListener('click', () => changeHourModal.classList.remove('show'));
 
-  // ---------- Configuración de un día (capacidad / horarios exactos) ----------
+  // ---------- ConfiguraciÃ³n de un dÃ­a (capacidad / horarios exactos) ----------
   const capacityModal = document.getElementById('capacityModal');
   const capacityInput = document.getElementById('capacityInput');
   const slotsChipsEl = document.getElementById('slotsChips');
@@ -660,8 +660,8 @@
 
   function renderSlotChips() {
     slotsChipsEl.innerHTML = editingSlots.length === 0
-      ? '<div class="slots-empty-state">🕒 Todavía no cargaste horarios para este día.</div>'
-      : editingSlots.map(t => `<span class="slot-chip">${fmt12h(t)}<button type="button" data-time="${t}" aria-label="Quitar">×</button></span>`).join('');
+      ? '<div class="slots-empty-state">ðŸ•’ TodavÃ­a no cargaste horarios para este dÃ­a.</div>'
+      : editingSlots.map(t => `<span class="slot-chip">${fmt12h(t)}<button type="button" data-time="${t}" aria-label="Quitar">Ã—</button></span>`).join('');
   }
   slotsChipsEl.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-time]');
@@ -671,7 +671,7 @@
   });
   document.getElementById('addSlotBtn').addEventListener('click', () => {
     const val = slotTimeInput.value;
-    if (!val) { showToast('Elegí una hora para agregar.'); return; }
+    if (!val) { showToast('ElegÃ­ una hora para agregar.'); return; }
     if (!editingSlots.includes(val)) { editingSlots.push(val); editingSlots.sort(); }
     slotTimeInput.value = '';
     renderSlotChips();
@@ -688,7 +688,7 @@
   document.getElementById('removeOverrideBtn').addEventListener('click', async () => {
     try {
       await api.quitarHorarioExacto(dateKey(selectedDate));
-      showToast('Excepción quitada, este día vuelve a usar el horario de siempre.');
+      showToast('ExcepciÃ³n quitada, este dÃ­a vuelve a usar el horario de siempre.');
       await selectDate(selectedDate);
       capacityModal.classList.remove('show');
     } catch (e) { showToast(e.message); }
@@ -715,9 +715,9 @@
     if (!ownerMode) return;
     const capacidad = parseInt(capacityInput.value, 10);
     const minutosPorCliente = parseInt(document.getElementById('minutesPerClientInput').value, 10);
-    if (!Number.isFinite(capacidad) || capacidad < 1) { showToast('Ingresá un número válido de turnos.'); return; }
-    if (!Number.isFinite(minutosPorCliente) || minutosPorCliente < 1) { showToast('Ingresá cuántos minutos por cliente, aproximadamente.'); return; }
-    if (slotsEnabledToggle.checked && editingSlots.length === 0) { showToast('Activaste horarios exactos pero todavía no cargaste ninguna hora.'); return; }
+    if (!Number.isFinite(capacidad) || capacidad < 1) { showToast('IngresÃ¡ un nÃºmero vÃ¡lido de turnos.'); return; }
+    if (!Number.isFinite(minutosPorCliente) || minutosPorCliente < 1) { showToast('IngresÃ¡ cuÃ¡ntos minutos por cliente, aproximadamente.'); return; }
+    if (slotsEnabledToggle.checked && editingSlots.length === 0) { showToast('Activaste horarios exactos pero todavÃ­a no cargaste ninguna hora.'); return; }
 
     try {
       await api.guardarConfiguracionDia(dateKey(selectedDate), {
@@ -742,7 +742,7 @@
       chooseBtn.style.display = 'none';
       summaryBox.style.display = 'block';
       const total = selectedServices.reduce((s, x) => s + x.precio, 0);
-      summaryText.textContent = `Servicios seleccionados (${selectedServices.length}): ` + selectedServices.map(s => s.nombre).join(' · ') + ` — Total: ${formatCOP(total)}`;
+      summaryText.textContent = `Servicios seleccionados (${selectedServices.length}): ` + selectedServices.map(s => s.nombre).join(' Â· ') + ` â€” Total: ${formatCOP(total)}`;
     }
     actualizarEstadoBotonReservar();
   }
@@ -752,7 +752,7 @@
       const sel = modalSelectionIds.has(s.id);
       return `<div class="service-row${sel ? ' selected' : ''}" data-id="${s.id}">
         <div class="service-row-info"><span class="service-row-name">${escapeHtml(s.nombre)}</span><span class="service-row-price">${formatCOP(s.precio)}</span></div>
-        <button type="button" class="service-row-btn">${sel ? '✓ Elegido' : 'Seleccionar'}</button>
+        <button type="button" class="service-row-btn">${sel ? 'âœ“ Elegido' : 'Seleccionar'}</button>
       </div>`;
     }).join('');
     const total = CATALOGO_SERVICIOS.filter(s => modalSelectionIds.has(s.id)).reduce((sum, s) => sum + s.precio, 0);
@@ -781,7 +781,7 @@
   });
 
   document.getElementById('copyBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText('3122763390').then(() => showToast('Número Nequi copiado.')).catch(() => showToast('312 276 3390'));
+    navigator.clipboard.writeText('3122763390').then(() => showToast('NÃºmero Nequi copiado.')).catch(() => showToast('312 276 3390'));
   });
 
   function actualizarEstadoBotonReservar() {
@@ -795,9 +795,9 @@
     const name = nameEl.value.trim();
     const phone = phoneEl.value.trim();
 
-    if (!name) { showToast('Escribí tu nombre para tomar el turno.'); return; }
-    if (!phone) { showToast('Escribí tu WhatsApp o celular.'); return; }
-    if (selectedServices.length === 0) { showToast('Elegí al menos un servicio para tomar el turno.'); return; }
+    if (!name) { showToast('EscribÃ­ tu nombre para tomar el turno.'); return; }
+    if (!phone) { showToast('EscribÃ­ tu WhatsApp o celular.'); return; }
+    if (selectedServices.length === 0) { showToast('ElegÃ­ al menos un servicio para tomar el turno.'); return; }
     if (diaActual.modo === 'horarios_exactos' && !selectedHour) { showToast('Selecciona una hora para tomar tu turno.'); return; }
 
     const joinBtn = document.getElementById('joinBtn');
@@ -809,15 +809,16 @@
         hora: selectedHour || null,
         clienteNombre: name,
         clienteTelefono: phone,
-        descripcion: document.getElementById('descInput').value.trim(),
+        clienteDescripcion: document.getElementById('descInput').value.trim(),
+
         servicios: selectedServices.map(s => s.id),
         metodoPago: 'efectivo'
       });
 
       finalizarReserva(turno, name, phone);
-      showToast('✓ Turno confirmado. Pago en efectivo en el salón.');
+      showToast('âœ“ Turno confirmado. Pago en efectivo en el salÃ³n.');
     } catch (e) {
-      showToast(e.message || 'Esa hora ya no está disponible. Elegí otra.');
+      showToast(e.message || 'Esa hora ya no estÃ¡ disponible. ElegÃ­ otra.');
       selectedHour = null;
       await loadQueue();
     }
@@ -836,7 +837,7 @@
     loadQueue();
   }
 
-  // ---------- Modo dueño: login ----------
+  // ---------- Modo dueÃ±o: login ----------
   document.getElementById('pinCancel').addEventListener('click', () => pinModal.classList.remove('show'));
   pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('pinConfirm').click(); });
 
@@ -848,7 +849,7 @@
       guardarTokenOwner(data.token);
       pinModal.classList.remove('show');
       setOwnerMode(true);
-      showToast('Modo dueño activado.');
+      showToast('Modo dueÃ±o activado.');
     } catch (e) {
       showToast(e.message || 'PIN incorrecto.');
     }
@@ -864,7 +865,7 @@
 
   async function loadHistory() {
     const listEl = document.getElementById('historyList');
-    listEl.innerHTML = '<div class="hist-empty">Cargando…</div>';
+    listEl.innerHTML = '<div class="hist-empty">Cargandoâ€¦</div>';
     let dias;
     try { dias = await api.historial(); }
     catch (e) {
@@ -872,21 +873,21 @@
       listEl.innerHTML = '<div class="hist-empty">No se pudo cargar el historial.</div>';
       return;
     }
-    if (dias.length === 0) { listEl.innerHTML = '<div class="hist-empty">Todavía no hay historial guardado.</div>'; return; }
+    if (dias.length === 0) { listEl.innerHTML = '<div class="hist-empty">TodavÃ­a no hay historial guardado.</div>'; return; }
     listEl.innerHTML = '';
     const hoyStr = dateKey(new Date());
     dias.forEach(d => {
       const row = document.createElement('div');
       row.className = 'hist-row';
-      row.innerHTML = `<div class="hd">${prettyDate(d.fecha)}${d.fecha === hoyStr ? ' · hoy' : ''}<small>${d.cantidad} turnos registrados</small></div><button class="hist-del" data-fecha="${d.fecha}">Borrar</button>`;
+      row.innerHTML = `<div class="hd">${prettyDate(d.fecha)}${d.fecha === hoyStr ? ' Â· hoy' : ''}<small>${d.cantidad} turnos registrados</small></div><button class="hist-del" data-fecha="${d.fecha}">Borrar</button>`;
       listEl.appendChild(row);
     });
     listEl.querySelectorAll('.hist-del').forEach(btn => {
       btn.addEventListener('click', async () => {
-        btn.disabled = true; btn.textContent = 'Borrando…';
+        btn.disabled = true; btn.textContent = 'Borrandoâ€¦';
         try {
           await api.vaciarDia(btn.dataset.fecha);
-          showToast('Día borrado del historial.');
+          showToast('DÃ­a borrado del historial.');
           if (btn.dataset.fecha === dateKey(selectedDate)) await loadQueue();
           await loadHistory();
         } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = 'Borrar'; }
@@ -899,11 +900,11 @@
 
   document.getElementById('historyClearOld').addEventListener('click', async () => {
     const btn = document.getElementById('historyClearOld');
-    if (!confirm('¿Borrar todos los turnos de hace más de 7 días? Esta acción no se puede deshacer.')) return;
-    btn.disabled = true; btn.textContent = 'Limpiando…';
+    if (!confirm('Â¿Borrar todos los turnos de hace mÃ¡s de 7 dÃ­as? Esta acciÃ³n no se puede deshacer.')) return;
+    btn.disabled = true; btn.textContent = 'Limpiandoâ€¦';
     try {
       const { eliminados } = await api.limpiarAntiguos();
-      showToast(eliminados > 0 ? `Se borraron ${eliminados} turnos viejos.` : 'No había turnos viejos para borrar.');
+      showToast(eliminados > 0 ? `Se borraron ${eliminados} turnos viejos.` : 'No habÃ­a turnos viejos para borrar.');
       await loadHistory();
       await loadQueue();
     } catch (e) { showToast(e.message); }
@@ -914,20 +915,20 @@
   document.getElementById('notifyMeBtn').addEventListener('click', async () => {
     const btn = document.getElementById('notifyMeBtn');
     const saved = getMyTurnForDate(dateKey(selectedDate));
-    if (!saved || !window.oneSignalReady || typeof OneSignalDeferred === 'undefined') { showToast('OneSignal todavía no está listo. Recarga la página e inténtalo de nuevo.'); return; }
+    if (!saved || !window.oneSignalReady || typeof OneSignalDeferred === 'undefined') { showToast('OneSignal todavÃ­a no estÃ¡ listo. Recarga la pÃ¡gina e intÃ©ntalo de nuevo.'); return; }
     btn.disabled = true; btn.textContent = 'Activando...';
     OneSignalDeferred.push(async function (OneSignal) {
       try {
         await OneSignal.Notifications.requestPermission();
         const playerId = await OneSignal.User.PushSubscription.id;
-        if (!playerId) { showToast('No se pudo activar el recordatorio. ¿Permitiste las notificaciones?'); btn.disabled = false; btn.textContent = '🔔 Avisarme cuando se acerque'; return; }
+        if (!playerId) { showToast('No se pudo activar el recordatorio. Â¿Permitiste las notificaciones?'); btn.disabled = false; btn.textContent = 'ðŸ”” Avisarme cuando se acerque'; return; }
         await api.guardarNotificacion(saved.id, playerId);
         markNotifyRequested(dateKey(selectedDate));
         showToast('Listo, te avisamos cuando se acerque tu turno.');
         updateMyTurnCard();
       } catch (e) {
         showToast('No se pudo activar el recordatorio.');
-        btn.disabled = false; btn.textContent = '🔔 Avisarme cuando se acerque';
+        btn.disabled = false; btn.textContent = 'ðŸ”” Avisarme cuando se acerque';
       }
     });
   });
@@ -942,7 +943,7 @@
   }
   iniciar();
 
-  // ---------- Refresco automático ----------
+  // ---------- Refresco automÃ¡tico ----------
   let userInteracting = false;
   let interactionTimer = null;
   const queueItemsEl = document.getElementById('queueItems');
@@ -958,4 +959,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !userInteracting && togglesInFlight.size === 0 && selectedDate) loadQueue(); });
   window.addEventListener('focus', () => { if (!document.hidden && !userInteracting && togglesInFlight.size === 0 && selectedDate) loadQueue(); });
 })();
+
 
