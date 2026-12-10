@@ -4,7 +4,7 @@ Sistema web para gestionar turnos, horarios, servicios, cobro (en línea o
 efectivo) y administración del salón..
 
 La estructura y responsabilidades del proyecto están documentadas en
-`docs/ARCHITECTURE.md`.
+`docs/ARCHITECTURE.md`..
 
 ## Cómo probarlo en tu computador
 
