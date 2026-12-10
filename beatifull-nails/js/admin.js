@@ -1,36 +1,36 @@
 ﻿/*
- * BEATIFULL NAILS â€” Panel de administraciÃ³n (admin.html)
+ * BEATIFULL NAILS â€” Panel de administración (admin.html)
  *
- * Pantalla privada para la dueÃ±a con las secciones: Hoy, Agenda, Clientes,
- * Servicios, Resumen y Ajustes. NavegaciÃ³n inferior tipo Camila Nails, pero
+ * Pantalla privada para la dueña con las secciones: Hoy, Agenda, Clientes,
+ * Servicios, Resumen y Ajustes. Navegación inferior tipo Camila Nails, pero
  * con la identidad visual completa de Beatifull Nails (vino tinto, dorado
  * champagne, Fraunces + Manrope).
  *
  * Consume la API REST propia (Node + Express + SQLite) definida en backend/.
- * Todas las peticiones administrativas llevan el token de sesiÃ³n (JWT).
+ * Todas las peticiones administrativas llevan el token de sesión (JWT).
  *
  * Endpoints consumidos:
  *   POST  /api/owner/login        â€” valida PIN, devuelve token
- *   GET   /api/owner/verificar    â€” verifica sesiÃ³n activa
- *   GET   /api/horarios/dias?c=10 â€” prÃ³ximos dÃ­as (Agenda / Hoy)
+ *   GET   /api/owner/verificar    â€” verifica sesión activa
+ *   GET   /api/horarios/dias?c=10 â€” próximos días (Agenda / Hoy)
  *   GET   /api/horarios/semanal   â€” horario semanal (Ajustes)
  *   PUT   /api/horarios/semanal   â€” guardar horario semanal (Ajustes)
- *   GET   /api/horarios/:fecha    â€” disponibilidad de un dÃ­a
+ *   GET   /api/horarios/:fecha    â€” disponibilidad de un día
  *   PUT   /api/horarios/:fecha/configuracion â€” capacidad / horarios exactos
- *   PUT/DELETE /api/horarios/:fecha/cierre â€” abrir/cerrar dÃ­a puntual
- *   GET   /api/turnos/:fecha      â€” turnos de un dÃ­a (con token: telÃ©fono y servicios privados)
+ *   PUT/DELETE /api/horarios/:fecha/cierre â€” abrir/cerrar día puntual
+ *   GET   /api/turnos/:fecha      â€” turnos de un día (con token: teléfono y servicios privados)
  *   PATCH /api/turnos/:id/atendido â€” marcar/desmarcar atendida
  *   PATCH /api/turnos/:id/hora     â€” cambiar hora de cita
  *   DELETE /api/turnos/:id        â€” eliminar cita
- *   GET   /api/servicios          â€” listar catÃ¡logo
+ *   GET   /api/servicios          â€” listar catálogo
  *   POST  /servicios/save         â€” crear/actualizar servicio (pendiente en backend)
  *   POST  /servicios/delete       â€” desactivar servicio (pendiente en backend)
- *   GET   /estadisticas           â€” mÃ©tricas del mes (pendiente en backend)
+ *   GET   /estadisticas           â€” métricas del mes (pendiente en backend)
  */
 
 (function () {
-  // ---------- ConfiguraciÃ³n (reusa valores de js/config.js si estÃ¡n expuestos) ----------
-  // API_BASE viene de js/config.js (local â†’ localhost:4000, producciÃ³n â†’ Railway).
+  // ---------- Configuración (reusa valores de js/config.js si están expuestos) ----------
+  // API_BASE viene de js/config.js (local â†’ localhost:4000, producción â†’ Railway).
   const TOKEN_KEY = 'beatifullnails_owner_token';
 
   const MESES = [
@@ -38,9 +38,9 @@
     'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
   ];
   const DIAS_SEMANA = [
-    'Domingo', 'Lunes', 'Martes', 'MiÃ©rcoles', 'Jueves', 'Viernes', 'SÃ¡bado'
+    'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
   ];
-  const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'MiÃ©', 'Jue', 'Vie', 'SÃ¡b'];
+  const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
   // ---------- Estado ----------
   let token = null;
@@ -112,7 +112,7 @@
 
     if (!res.ok) {
       if (data.error === 'no_autorizado') {
-        const err = new Error(data.message || 'SesiÃ³n expirada.');
+        const err = new Error(data.message || 'Sesión expirada.');
         err.noAutorizado = true;
         throw err;
       }
@@ -121,7 +121,7 @@
     return data;
   }
 
-  // ---------- AutenticaciÃ³n ----------
+  // ---------- Autenticación ----------
   async function login(pin) {
     const data = await apiRequest('/owner/login', {
       method: 'POST',
@@ -157,7 +157,7 @@
     mostrarPanel(false);
     $('pinInput').value = '';
     setPinError('');
-    showToast('SesiÃ³n cerrada.');
+    showToast('Sesión cerrada.');
   }
 
   // ---------- Fetch de datos ----------
@@ -186,7 +186,7 @@
       estadisticas = data || {};
       return estadisticas;
     } catch (e) {
-      // Endpoint puede no existir aÃºn en el backend
+      // Endpoint puede no existir aún en el backend
       estadisticas = {};
       return estadisticas;
     }
@@ -331,7 +331,7 @@
     ].join('');
     return `<div class="recent-row">
       <div class="recent-time">${hora || 'â€”'}<small>${hora ? 'turno' : 'sin hora'}</small></div>
-      <div class="recent-main"><strong>${esc(t.clienteNombre || 'Clienta')}</strong><small>${esc(serv)} Â· ${esc(tel || 'Sin telÃ©fono')}</small>${t.clienteDescripcion ? `<small class="client-note"><b>DescripciÃ³n:</b> ${esc(t.clienteDescripcion)}</small>` : ''}</div>
+      <div class="recent-main"><strong>${esc(t.clienteNombre || 'Clienta')}</strong><small>${esc(serv)} · ${esc(tel || 'Sin teléfono')}</small>${t.clienteDescripcion ? `<small class="client-note"><b>Descripción:</b> ${esc(t.clienteDescripcion)}</small>` : ''}</div>
 
       <span class="badge ${cls}">${txt}</span><div class="row-actions">${acciones}</div></div>`;
   }
@@ -344,7 +344,7 @@
     try {
       if (act === 'enlace') {
         const url = new URL('cancelar.html?t=' + b.dataset.token, location.href).href;
-        try { await navigator.clipboard.writeText(url); showToast('Enlace de cancelaciÃ³n copiado.'); }
+        try { await navigator.clipboard.writeText(url); showToast('Enlace de cancelación copiado.'); }
         catch (_) { window.prompt('Copia este enlace:', url); }
         return;
       }
@@ -353,7 +353,7 @@
         if (!nueva) return;
         await cambiarHoraTurno(id, nueva); showToast('Hora actualizada.');
       } else if (act === 'eliminar') {
-        if (!(await confirmModal({ title: 'Eliminar cita', text: `Â¿Eliminar la cita de <b>${esc(b.dataset.name)}</b>? No se puede deshacer.`, label: 'Eliminar', danger: true }))) return;
+        if (!(await confirmModal({ title: 'Eliminar cita', text: `¿Eliminar la cita de <b>${esc(b.dataset.name)}</b>? No se puede deshacer.`, label: 'Eliminar', danger: true }))) return;
         await eliminarCita(id); showToast('Cita eliminada.');
       } else if (act === 'atendido') {
         await toggleAtendido(id); showToast('Cita actualizada.');
@@ -363,12 +363,12 @@
       }
       await refrescar();
     } catch (err) {
-      showToast(err.message || 'No se pudo completar la acciÃ³n.');
+      showToast(err.message || 'No se pudo completar la acción.');
       if (err.noAutorizado) cerrarSesion();
     }
   });
 
-  // ---------- NavegaciÃ³n ----------
+  // ---------- Navegación ----------
   function showSection(id) {
     currentSection = id;
     document.querySelectorAll('.section').forEach((x) => x.classList.toggle('active', x.id === 'sec-' + id));
@@ -386,7 +386,7 @@
     const chip = $('statusChip');
     chip.innerHTML = '<i></i>' + (diaHoy.abierto ? 'Abierto hoy' : 'Cerrado hoy');
     chip.className = 'status-chip' + (diaHoy.abierto ? '' : ' closed');
-    $('btnCerrarHoy').querySelector('span').textContent = diaHoy.abierto ? 'Cerrar este dÃ­a' : 'Reabrir este dÃ­a';
+    $('btnCerrarHoy').querySelector('span').textContent = diaHoy.abierto ? 'Cerrar este día' : 'Reabrir este día';
   }
   async function cargarDiaHoy() {
     const d = await apiRequest('/horarios/' + fmtDateKey(new Date()));
@@ -407,7 +407,7 @@
   function renderHoy() {
     const hoy = new Date(), h = hoy.getHours();
     $('hoyDate').textContent = `${DIAS_SEMANA[hoy.getDay()]} ${hoy.getDate()} de ${MESES[hoy.getMonth()]}`;
-    $('hoyGreeting').textContent = h < 12 ? 'Buenos dÃ­as' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    $('hoyGreeting').textContent = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
     const vivos = turnosHoy.filter((t) => !esCancelado(t));
     const hechas = vivos.filter((t) => t.estado === 'completado');
     const pend = vivos.filter((t) => t.estado !== 'completado');
@@ -417,12 +417,12 @@
     $('stat-atendidas').textContent = hechas.length;
     $('stat-cupos').textContent = diaHoy.libres == null ? 'â€”' : diaHoy.libres;
     $('stat-canceladas').textContent = `${canc} cancelada${canc === 1 ? '' : 's'} hoy`;
-    $('hoyLead').textContent = !diaHoy.abierto ? 'El dÃ­a estÃ¡ cerrado: nadie puede tomar turno.'
+    $('hoyLead').textContent = !diaHoy.abierto ? 'El día está cerrado: nadie puede tomar turno.'
       : pend.length === 0 ? 'No tienes clientas pendientes por ahora.'
       : pend.length === 1 ? 'Tienes 1 clienta por atender.' : `Tienes ${pend.length} clientas por atender.`;
     updateStatusChip();
     const etiqueta = (t, c) => `<div style="font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:${c};margin:6px 8px 8px;">${t}</div>`;
-    $('clientesHoyList').innerHTML = !vivos.length ? vacio('calendar', 'Hoy no hay clientas en la fila', 'Cuando alguien tome un turno, aparecerÃ¡ aquÃ­.')
+    $('clientesHoyList').innerHTML = !vivos.length ? vacio('calendar', 'Hoy no hay clientas en la fila', 'Cuando alguien tome un turno, aparecerá aquí.')
       : (pend.length ? etiqueta('Por atender', 'var(--gold)') + pend.map(filaTurno).join('') : '')
       + (hechas.length ? etiqueta('Atendidas', 'var(--green)') + hechas.map(filaTurno).join('') : '');
   }
@@ -458,15 +458,15 @@
       $('agendaDias').appendChild(b);
     });
     const dia = agendaDias.find((d) => d.fecha === agendaSel) || { abierto: true };
-    $('btnAbrirCerrarDia').querySelector('span').textContent = dia.abierto ? 'Cerrar este dÃ­a' : 'Reabrir este dÃ­a';
+    $('btnAbrirCerrarDia').querySelector('span').textContent = dia.abierto ? 'Cerrar este día' : 'Reabrir este día';
     const vivos = turnosAgenda.filter((t) => !esCancelado(t));
     $('agendaDetalle').innerHTML = `
       <div class="mini-stats"><span class="mini-stat"><b>${vivos.length}</b>turnos</span>
         <span class="mini-stat"><b>${vivos.filter((t) => t.estado !== 'completado').length}</b>pendientes</span>
         <span class="mini-stat"><b>${vivos.filter((t) => t.estado === 'completado').length}</b>atendidas</span>
-        <span class="mini-stat">${dia.abierto ? 'DÃ­a abierto' : 'DÃ­a cerrado'}</span></div>
-      <div class="panel"><div class="panel-head"><div><h2>${esc(prettyDate(agendaSel))}</h2><p>Turnos de este dÃ­a.</p></div></div>
-      ${vivos.length ? `<div class="recent-list">${vivos.map(filaTurno).join('')}</div>` : vacio('calendar', 'Sin turnos', 'Este dÃ­a no tiene clientas en la fila.')}</div>`;
+        <span class="mini-stat">${dia.abierto ? 'Día abierto' : 'Día cerrado'}</span></div>
+      <div class="panel"><div class="panel-head"><div><h2>${esc(prettyDate(agendaSel))}</h2><p>Turnos de este día.</p></div></div>
+      ${vivos.length ? `<div class="recent-list">${vivos.map(filaTurno).join('')}</div>` : vacio('calendar', 'Sin turnos', 'Este día no tiene clientas en la fila.')}</div>`;
   }
 
   // ---------- Clientas ----------
@@ -487,8 +487,8 @@
     $('clientesList').innerHTML = !lista.length ? vacio('users', 'No encontramos clientas', 'Prueba con otro nombre o quita los filtros.')
       : lista.map((c) => `<button type="button" class="recent-row" data-tel="${esc(c.telefono)}">
         <span class="avatar">${esc((c.nombre || '?').trim().slice(0, 1))}</span>
-        <span class="recent-main"><strong>${esc(c.nombre)}</strong><small>${esc(c.telefono || 'Sin telÃ©fono')} Â· ${c.citas} cita${c.citas === 1 ? '' : 's'} Â· Ãºltima ${esc(prettyDate(c.ultima))}</small>
-          <span class="tags">${c.proximas ? '<span class="badge gold">PrÃ³xima cita</span>' : ''}${c.canceladas ? '<span class="badge danger">Con cancelaciones</span>' : ''}${c.incompleta ? '<span class="badge warn">Datos incompletos</span>' : ''}${c.duplicada ? '<span class="badge info">Posible duplicada</span>' : ''}</span></span>
+        <span class="recent-main"><strong>${esc(c.nombre)}</strong><small>${esc(c.telefono || 'Sin teléfono')} · ${c.citas} cita${c.citas === 1 ? '' : 's'} · última ${esc(prettyDate(c.ultima))}</small>
+          <span class="tags">${c.proximas ? '<span class="badge gold">Próxima cita</span>' : ''}${c.canceladas ? '<span class="badge danger">Con cancelaciones</span>' : ''}${c.incompleta ? '<span class="badge warn">Datos incompletos</span>' : ''}${c.duplicada ? '<span class="badge info">Posible duplicada</span>' : ''}</span></span>
         <span class="chev">${ic('chevron')}</span></button>`).join('');
   }
   async function abrirClienta(tel) {
@@ -509,10 +509,10 @@
           <div class="detail-item"><small>Canceladas</small><strong>${c.canceladas}</strong></div>
           <div class="detail-item"><small>Total pagado</small><strong>${formatCOP(c.gastado)}</strong></div></div>
         ${c.canceladas >= 2 ? `<div class="notice">${ic('alert')}<span>Esta clienta tiene ${c.canceladas} cancelaciones. Puede valer la pena confirmar con ella antes de reservarle.</span></div>` : ''}
-        <div class="panel"><div class="panel-head"><div><h2>Historial</h2><p>Todas sus citas, de la mÃ¡s reciente a la mÃ¡s antigua.</p></div></div>
+        <div class="panel"><div class="panel-head"><div><h2>Historial</h2><p>Todas sus citas, de la más reciente a la más antigua.</p></div></div>
         <div class="recent-list">${c.historial.map((t) => { const [cls, txt] = ESTADO[t.estado] || ['warn', t.estado];
           return `<div class="recent-row"><div class="recent-time hist-date">${esc(prettyDate(t.fecha).split(' de ')[0].split(' ').pop())}<small>${esc(MESES[new Date(t.fecha + 'T00:00:00').getMonth()].slice(0, 3))}</small></div>
-          <div class="recent-main"><strong>${esc(t.servicios.map((x) => x.nombre).join(', ') || 'Sin servicio')}</strong><small>${esc(prettyDate(t.fecha))}${t.hora ? ' Â· ' + fmt12h(t.hora) : ''}</small>${t.clienteDescripcion ? `<small class="client-note"><b>DescripciÃ³n:</b> ${esc(t.clienteDescripcion)}</small>` : ''}</div>
+          <div class="recent-main"><strong>${esc(t.servicios.map((x) => x.nombre).join(', ') || 'Sin servicio')}</strong><small>${esc(prettyDate(t.fecha))}${t.hora ? ' · ' + fmt12h(t.hora) : ''}</small>${t.clienteDescripcion ? `<small class="client-note"><b>Descripción:</b> ${esc(t.clienteDescripcion)}</small>` : ''}</div>
 
           <div class="recent-meta"><span class="badge ${cls}">${txt}</span><small>${formatCOP(t.total)}</small></div></div>`; }).join('')}</div></div>`;
       $('clientBack').onclick = mostrarListaClientas;
@@ -523,10 +523,10 @@
 
   // ---------- Servicios ----------
   async function cargarYRenderizarServicios() {
-    try { await cargarServicios(); renderServicios(); } catch (e) { showToast('No se pudo cargar el catÃ¡logo.'); }
+    try { await cargarServicios(); renderServicios(); } catch (e) { showToast('No se pudo cargar el catálogo.'); }
   }
   function renderServicios() {
-    $('serviciosList').innerHTML = !servicios.length ? `<div class="panel" style="grid-column:1/-1">${vacio('sparkle', 'AÃºn no hay servicios', 'Crea el primero para que tus clientas lo vean al reservar.')}</div>`
+    $('serviciosList').innerHTML = !servicios.length ? `<div class="panel" style="grid-column:1/-1">${vacio('sparkle', 'Aún no hay servicios', 'Crea el primero para que tus clientas lo vean al reservar.')}</div>`
       : servicios.map((s) => { const on = s.activo !== false; return `<div class="service-card${on ? '' : ' inactive'}">
         <div class="service-top"><div class="service-name">${esc(s.nombre)}</div><div class="service-price">${formatCOP(s.precio)}</div></div>
         <div class="service-desc">${esc(s.descripcion || '')}</div>
@@ -542,7 +542,7 @@
       if (b.dataset.sv === 'edit') return openServicioModal(s);
       if (b.dataset.sv === 'toggle') { await saveServicio({ id: s.id, activo: s.activo === false }); showToast('Servicio actualizado.'); }
       if (b.dataset.sv === 'del') {
-        if (!(await confirmModal({ title: 'Eliminar servicio', text: `Â¿Eliminar <b>${esc(s.nombre)}</b> del catÃ¡logo?`, label: 'Eliminar', danger: true }))) return;
+        if (!(await confirmModal({ title: 'Eliminar servicio', text: `¿Eliminar <b>${esc(s.nombre)}</b> del catálogo?`, label: 'Eliminar', danger: true }))) return;
         await deleteServicio(s.id); showToast('Servicio eliminado.');
       }
       await cargarYRenderizarServicios();
@@ -552,14 +552,14 @@
     const m = openModal({ title: s.id ? 'Editar servicio' : 'Nuevo servicio', icon: 'sparkle', html: `<div class="modal-body">
       <div class="field"><label>Nombre</label><input id="svNombre" value="${esc(s.nombre)}" placeholder="Ej: Semipermanente manos"></div>
       <div class="field"><label>Precio</label><input id="svPrecio" type="number" min="0" value="${esc(s.precio)}"></div>
-      <div class="field"><label>DescripciÃ³n</label><textarea id="svDesc" rows="2">${esc(s.descripcion)}</textarea></div>
+      <div class="field"><label>Descripción</label><textarea id="svDesc" rows="2">${esc(s.descripcion)}</textarea></div>
       <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input id="svActivo" type="checkbox" style="width:auto;min-height:0" ${s.activo !== false ? 'checked' : ''}>Servicio activo</label></div>
       <div class="modal-actions"><button type="button" class="button outline" data-close>Cancelar</button><button type="button" class="button primary" data-save>Guardar</button></div>` });
     m.querySelector('.modal-actions [data-close]').onclick = closeModal;
     m.querySelector('[data-save]').onclick = async () => {
       const nombre = m.querySelector('#svNombre').value.trim(), precio = parseInt(m.querySelector('#svPrecio').value, 10);
       if (!nombre) return showToast('Ingresa el nombre del servicio.');
-      if (!Number.isFinite(precio)) return showToast('Ingresa un precio vÃ¡lido.');
+      if (!Number.isFinite(precio)) return showToast('Ingresa un precio válido.');
       try {
         await saveServicio({ id: s.id || null, nombre, precio, descripcion: m.querySelector('#svDesc').value.trim(), activo: m.querySelector('#svActivo').checked });
         closeModal(); showToast(s.id ? 'Servicio actualizado.' : 'Servicio creado.'); await cargarYRenderizarServicios();
@@ -578,13 +578,13 @@
     $('resumen-recurrentes').textContent = e.clientasRecurrentes !== undefined ? e.clientasRecurrentes : 'â€”';
     $('destacadosList').innerHTML = Array.isArray(e.topServicios) && e.topServicios.length
       ? e.topServicios.map((s) => `<div class="recent-row"><div class="recent-main"><strong>${esc(s.nombre || s.servicio || 'â€”')}</strong></div><span class="badge gold">${s.cantidad || 0} cita${(s.cantidad || 0) === 1 ? '' : 's'}</span></div>`).join('')
-      : vacio('chart', 'Sin estadÃ­sticas todavÃ­a', 'AparecerÃ¡n aquÃ­ cuando haya reservas este mes.');
+      : vacio('chart', 'Sin estadísticas todavía', 'Aparecerán aquí cuando haya reservas este mes.');
     const pe = e.porEstado || { pendiente: 0, confirmada: 0, completada: 0, cancelada: 0 };
     const tot = Object.values(pe).reduce((a, b) => a + b, 0) || 1;
     const nombres = { pendiente: 'Pendientes', confirmada: 'Confirmadas', completada: 'Atendidas', cancelada: 'Canceladas' };
     $('resumenEstado').innerHTML = Object.keys(nombres).map((k) => `<div><div class="status-row-top"><span>${nombres[k]}</span><span>${pe[k]}</span></div>
       <div class="status-bar"><span class="status-fill ${k}" style="width:${Math.round((pe[k] / tot) * 100)}%"></span></div></div>`).join('');
-    $('resumenIngresos').textContent = e.ingresosMes !== undefined ? `Ingresos del mes por turnos atendidos: ${formatCOP(e.ingresosMes)}` : 'CÃ³mo se reparten los turnos del mes.';
+    $('resumenIngresos').textContent = e.ingresosMes !== undefined ? `Ingresos del mes por turnos atendidos: ${formatCOP(e.ingresosMes)}` : 'Cómo se reparten los turnos del mes.';
   }
 
   // ---------- Ajustes ----------
@@ -605,7 +605,7 @@
     }).join('');
     $('ajustesCapacidad').value = diaHoy.capacidad || '';
 
-    // ---------- Horario de este dÃ­a ----------
+    // ---------- Horario de este día ----------
     const fecha = fmtDateKey(new Date());
     const capacidad = cfg && cfg.capacidad != null ? cfg.capacidad : (diaHoy.capacidad || '');
     const minutos = cfg && cfg.minutosPorCliente != null ? cfg.minutosPorCliente : 30;
@@ -625,7 +625,7 @@
         </div>
         <div id="slotsListDia" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;"></div>
       </div>
-      <button class="button primary wide" id="saveHorarioDia">Guardar horario de este dÃ­a</button>
+      <button class="button primary wide" id="saveHorarioDia">Guardar horario de este día</button>
       <p class="config-note">Los horarios exactos se aplican solo a esta fecha.</p>`;
 
     const slotsListDia = $('slotsListDia');
@@ -636,7 +636,7 @@
 
     function renderSlotsDia() {
       if (editingSlots.length === 0) {
-        slotsListDia.innerHTML = '<div style="font-size:12px;color:#a98696;">TodavÃ­a no hay horarios cargados para hoy.</div>';
+        slotsListDia.innerHTML = '<div style="font-size:12px;color:#a98696;">Todavía no hay horarios cargados para hoy.</div>';
         return;
       }
       slotsListDia.innerHTML = editingSlots.map(t =>
@@ -658,7 +658,7 @@
 
     addSlotDia.addEventListener('click', () => {
       const val = slotTimeDia.value;
-      if (!val) { showToast('ElegÃ­ una hora para agregar.'); return; }
+      if (!val) { showToast('Elegí una hora para agregar.'); return; }
       if (!editingSlots.includes(val)) { editingSlots.push(val); editingSlots.sort(); slotTimeDia.value = ''; renderSlotsDia(); }
     });
     slotTimeDia.addEventListener('keydown', (e) => { if (e.key === 'Enter') addSlotDia.click(); });
@@ -666,16 +666,16 @@
     $('saveHorarioDia').addEventListener('click', async () => {
       const capVal = parseInt($('ajustesCapDia').value, 10);
       const minVal = parseInt($('ajustesMinDia').value, 10);
-      if (!Number.isFinite(capVal) || capVal < 1) { showToast('Capacidad invÃ¡lida.'); return; }
-      if (!Number.isFinite(minVal) || minVal < 1) { showToast('Minutos invÃ¡lidos.'); return; }
+      if (!Number.isFinite(capVal) || capVal < 1) { showToast('Capacidad inválida.'); return; }
+      if (!Number.isFinite(minVal) || minVal < 1) { showToast('Minutos inválidos.'); return; }
       if (slotsDiaOn.checked && editingSlots.length === 0) { showToast('Activaste horarios exactos pero no cargaste ninguna hora.'); return; }
       try {
         await apiRequest(`/horarios/${fecha}/configuracion`, {
           method: 'PUT',
           body: JSON.stringify({ capacidad: capVal, minutosPorCliente: minVal, usaHorariosExactos: slotsDiaOn.checked, horas: slotsDiaOn.checked ? editingSlots : [], scope: 'dia' })
         });
-        showToast('Horario de este dÃ­a guardado.');
-      } catch (e) { showToast('No se pudo guardar el horario de este dÃ­a.'); }
+        showToast('Horario de este día guardado.');
+      } catch (e) { showToast('No se pudo guardar el horario de este día.'); }
     });
   }
   $('scheduleRows').addEventListener('change', (e) => {
@@ -687,7 +687,7 @@
     const pin = $('pinInput'), btn = $('btnLogin');
     btn.addEventListener('click', async () => {
       const v = pin.value.trim();
-      if (v.length < 4 || v.length > 6) return setPinError('El PIN debe tener entre 4 y 6 dÃ­gitos.');
+      if (v.length < 4 || v.length > 6) return setPinError('El PIN debe tener entre 4 y 6 dígitos.');
       btn.disabled = true;
       try {
         await login(v); mostrarPanel(true); showSection('hoy'); showToast('Bienvenida de vuelta.'); await iniciarPanel();
@@ -697,15 +697,15 @@
     pin.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
     pin.addEventListener('input', () => setPinError(''));
 
-    const salir = async () => { if (await confirmModal({ title: 'Cerrar sesiÃ³n', text: 'Â¿Quieres salir del panel de administraciÃ³n?', label: 'Cerrar sesiÃ³n' })) cerrarSesion(); };
+    const salir = async () => { if (await confirmModal({ title: 'Cerrar sesión', text: '¿Quieres salir del panel de administración?', label: 'Cerrar sesión' })) cerrarSesion(); };
     $('btnLogout').addEventListener('click', salir);
     $('btnLogoutTop').addEventListener('click', salir);
 
     document.querySelectorAll('[data-section]').forEach((n) => n.addEventListener('click', () => { showSection(n.dataset.section); cargarSeccion(n.dataset.section); }));
 
     const alternarDia = async (fecha, abierto) => {
-      try { await setDia(fecha, !abierto); showToast(abierto ? 'DÃ­a cerrado.' : 'DÃ­a abierto de nuevo.'); await refrescar(); }
-      catch (e) { showToast(e.message || 'No se pudo cambiar el dÃ­a.'); }
+      try { await setDia(fecha, !abierto); showToast(abierto ? 'Día cerrado.' : 'Día abierto de nuevo.'); await refrescar(); }
+      catch (e) { showToast(e.message || 'No se pudo cambiar el día.'); }
     };
     $('btnCerrarHoy').addEventListener('click', () => alternarDia(fmtDateKey(new Date()), diaHoy.abierto));
     $('btnAbrirCerrarDia').addEventListener('click', () => {
@@ -728,19 +728,19 @@
         if (abierto && inicio >= fin) valido = false;
         dias.push({ diaSemana: parseInt(r.dataset.dow, 10), abierto, horaInicio: inicio, horaFin: fin });
       });
-      if (!valido) return showToast('La hora de cierre debe ser despuÃ©s de la apertura.');
+      if (!valido) return showToast('La hora de cierre debe ser después de la apertura.');
       try { await guardarHorarioSemanal(dias); await cargarHorarioSemanal(); showToast('Horario semanal actualizado.'); }
       catch (e) { showToast(e.message || 'No se pudo guardar el horario.'); }
     });
     $('btnGuardarPolitica').addEventListener('click', async () => {
       try {
         const r = await apiRequest('/ajustes/politica', { method: 'PUT', body: JSON.stringify({ horasMinimas: $('ajustesHoras').value, texto: $('ajustesPolitica').value }) });
-        $('politicaVista').textContent = 'Vista para la clienta: ' + r.politica.descripcion; showToast('PolÃ­tica guardada.');
-      } catch (e) { showToast(e.message || 'No se pudo guardar la polÃ­tica.'); }
+        $('politicaVista').textContent = 'Vista para la clienta: ' + r.politica.descripcion; showToast('Política guardada.');
+      } catch (e) { showToast(e.message || 'No se pudo guardar la política.'); }
     });
     $('btnGuardarCapacidad').addEventListener('click', async () => {
       const capacidad = parseInt($('ajustesCapacidad').value, 10);
-      if (!Number.isFinite(capacidad) || capacidad < 1) return showToast('Ingresa un nÃºmero vÃ¡lido de turnos.');
+      if (!Number.isFinite(capacidad) || capacidad < 1) return showToast('Ingresa un número válido de turnos.');
       try { await guardarConfiguracionDia(new Date(), { capacidad }); showToast('Capacidad guardada.'); }
       catch (e) { showToast(e.message || 'No se pudo guardar la capacidad.'); }
     });
